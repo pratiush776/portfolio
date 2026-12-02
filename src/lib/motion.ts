@@ -159,6 +159,26 @@ export function reveal(delay = 0): MotionProps {
 }
 
 /**
+ * A block that arrives on the intro's cue rather than on scroll — for the one thing outside the hero
+ * already on screen when the curtain lifts: the chapter whose top edge peeks across the fold.
+ * `reveal` would hold it until the visitor scrolled, and left at rest it sits there finished while
+ * the hero is still arriving above it.
+ *
+ * `after` is its place in a STAGGER cascade, counted in children, so it lands as that cascade's
+ * next beat and the two read as one gesture rather than as two entrances.
+ */
+export function cue(on: boolean, after = 0): MotionProps {
+  return {
+    initial: RISE.hidden,
+    animate: on ? RISE.visible : RISE.hidden,
+    transition: {
+      ...ENTER,
+      delay: CASCADE.delayChildren + after * CASCADE.stagger,
+    },
+  };
+}
+
+/**
  * `useLayoutEffect` on the client, `useEffect` on the server — the standard shim, needed because
  * the intro has to settle its state BEFORE the browser paints (an effect that runs after paint
  * would show one frame of a hero at opacity 0) and React warns about layout effects during SSR.

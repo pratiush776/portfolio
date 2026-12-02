@@ -5,13 +5,14 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 
 import { ArrowUpRight } from "@/components/icons";
+import { useIntro } from "@/components/intro/IntroContext";
 import { past } from "@/data/past";
 import {
   DUR,
   EASE,
   STAGGER,
   THRESHOLD,
-  reveal,
+  cue,
   rise,
   useGlide,
 } from "@/lib/motion";
@@ -24,8 +25,9 @@ import {
  * measure. An earlier pass set them left-aligned at the statement rung with a hairline under each
  * and an oversized heading above, and it read as an FAQ accordion.
  *
- * The section is sized to land near a screenful. It follows the complete work index, where the
- * background reads as supporting credibility rather than as a gate before the first project.
+ * The section is sized to land near a screenful. It opens the page, straight under the hero: where
+ * the range comes from, before the work shows what it built. Its title is the hero's scroll cue —
+ * its top edge peeks across the fold (see --hero-peek).
  *
  * Everything a row has to say lives inside its panel — where, what, when, then the specifics, in
  * that order every time. Nothing is parked in the margin beside the word: an annotation out there
@@ -57,12 +59,10 @@ import {
  */
 export function Past() {
   const reduce = useReducedMotion() ?? false;
+  const { ready } = useIntro();
   const [open, setOpen] = useState<string | null>(null);
 
-  // Its leaving window is the one on the page that may not finish, since the footer beneath it is
-  // around a viewport tall and the document stops there. Any residue is a few tens of pixels inside
-  // a chapter step of ~280px, so it is invisible — but it is the reason the footer itself is left
-  // out entirely, where the same residue would show as bare page under the ink.
+  // The glide every chapter takes (see useGlide).
   const section = useRef<HTMLElement>(null);
   const { drift } = useGlide(section);
 
@@ -81,7 +81,10 @@ export function Past() {
           margin. The margin version was too small and too far off the words to say what the
           section was; this reads as a title at a glance, and the serif keeps it from looking
           like a fifth, quieter row of the same list. */}
-      <motion.h2 className="past__title" {...(reduce ? {} : reveal())}>
+      {/* Its top edge peeks across the hero's fold, so it is on screen when the intro hands off.
+          It arrives on that cue as the hero cascade's next beat — after the hero's three rows —
+          rather than on scroll, which would leave the peek empty until the visitor moved. */}
+      <motion.h2 className="past__title" {...(reduce ? {} : cue(ready, 3))}>
         My Past
       </motion.h2>
 

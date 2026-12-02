@@ -6,9 +6,8 @@ import { motion } from "motion/react";
 import { useGlide } from "@/lib/motion";
 
 /**
- * The promise, and nothing more: a compact bridge from identity to proof. Its top edge crosses the
- * hero fold, so it stays rendered at rest instead of using the shared positive-y reveal — hiding
- * the line until after a visitor scrolls would erase the cue it exists to provide.
+ * The promise, and nothing more: a compact bridge from the background (My Past) to the proof. It
+ * renders at rest — the glide below is its only motion.
  *
  * It shares the landing's centred chapter axis with the hero and PROJECTS. The physical gap below
  * is tightened to compensate for PROJECTS arriving from a mask, so the initially empty area

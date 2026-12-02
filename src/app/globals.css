@@ -197,10 +197,10 @@ a {
      and the other three to something else. */
   --past-row-pad: clamp(12px, 3.2vh, 0.34em);
 
-  /* The compact statement is also the hero's scroll cue. This slight pull exposes only the first
-     edge of its line across the fold; the statement still reads as the start of the next chapter,
-     not as part of the hero lockup. */
-  --statement-peek: clamp(8px, 1.3vh, 16px);
+  /* The hero's scroll cue: how far the chapter under it is pulled up across the fold. Only the
+     top edge of My Past's title shows, so it reads as the start of the next chapter rather than as
+     part of the hero lockup. */
+  --hero-peek: clamp(8px, 1.3vh, 16px);
 
   /* The air between the words and the + beside them. Its own value rather than --col-gap, which
      at 5rem is for a frame standing beside its copy. */
@@ -353,11 +353,10 @@ a {
   margin-top: var(--space-chapter);
 }
 
-/* The statement is the hero's scroll cue as well as the bridge into the work. Pulling just its
-   top edge across the fold makes the next beat discoverable without folding the whole sentence
-   into the hero composition. */
-.chapters > .hero + .statement-bridge {
-  margin-top: calc(-1 * var(--statement-peek));
+/* My Past is the hero's scroll cue. Pulling just its title's top edge across the fold makes the
+   next chapter discoverable without folding it into the hero composition. */
+.chapters > .hero + .past {
+  margin-top: calc(-1 * var(--hero-peek));
 }
 
 /* PROJECTS begins behind a mask and only becomes visible on the deck's approach. A smaller
@@ -1150,7 +1149,8 @@ html.is-loading .preloader {
   /* The hero owns the whole fold, and the block is centred in it: balanced silence above and
      below, nothing of the next section peeking in. It used to stop short so that the section
      following it would crop against the viewport edge and act as a scroll cue. The compact
-     statement now handles that cue with its own small overlap, leaving this composition centred. */
+     chapter under it handles that cue with its own small overlap (see --hero-peek), leaving this
+     composition centred. */
   min-height: 100svh;
   display: flex;
   flex-direction: column;
