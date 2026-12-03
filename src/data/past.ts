@@ -106,9 +106,10 @@ export const past: PastChapter[] = [
         lines: ["TaxCurb", "Software Engineer"],
         period: "Present",
         detail: [
-          "Gated every deployment behind CI/CD compliance checks, so no push reaches production without passing them.",
-          "Designed the Node, Express and Firebase Admin backend: server-side credentials, token auth, rate limiting, input validation.",
-          "Built the pipelines that turn sparse user input into normalised, document-ready output.",
+          "Designed the backend architecture on Node.js, Express and the Firebase Admin SDK, with server-side credential isolation, token-based auth, rate limiting and structured input validation.",
+          "Built the data pipelines that turn sparse, incomplete user input into normalised, document-ready output.",
+          "Built risk detection into the compliance pipeline, gating every deployment on CI/CD verification so 100% of code reaching production has passed compliance checks.",
+          "Used funnel metrics (drop-off rates, validation errors, processing latency) to find where users stalled, then reworked the workflow in iterations to remove the friction.",
         ],
         link: { label: "Visit TaxCurb", href: "https://taxcurb.net/" },
       },
