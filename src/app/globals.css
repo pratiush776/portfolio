@@ -258,6 +258,11 @@ a {
      because a page whose side-by-side gaps drift apart reads as three layouts rather than one. */
   --col-gap: clamp(2rem, 5vw, 5rem);
 
+  /* ── the one soft corner ──────────────────────────────────────────────────
+     Everything else on the site is square (the Hard-Edge Rule). The projects grid's tiles and the
+     layout switch are the exception, asked for directly, and they share this one radius so the
+     exception is a single decision rather than two. */
+  --radius-soft: 8px;
 
   /* ── the page gutter ──────────────────────────────────────────────────────
      The air between the content and the window, hoisted out of `.gutter` so rules that need to
@@ -367,6 +372,12 @@ a {
   margin-top: clamp(48px, calc(27.9px + 5.35vw), 105px);
 }
 
+/* The grid's title is on screen the moment the section is — no mask, no approach — so the
+   compensation above has nothing to pay for, for the same reason it does not on a phone (below).
+   A full chapter step. Same specificity as the rule above, so it has to stay after it. */
+.chapters > .statement-bridge + .work-section--grid {
+  margin-top: var(--space-chapter);
+}
 
 /* THE DECK IS NOT HERE, so neither is the reason for the short gap. The pinned stage needs 1024px
    (see WorkIndex); a phone gets the flat spread, whose title is on screen the moment the section
@@ -1768,6 +1779,140 @@ a:focus-visible .work-card__arrow {
   .work-card__cta {
     margin-top: 28px;
   }
+}
+
+/* ── the projects grid ────────────────────────────────────────────────────── */
+/* Every project at once (WorkTiles), the switch's other answer. Desktop only — it is never rendered
+   under 1024px — so there is no phone regime to write.
+
+   Three across, one gap both ways: --col-gap is the distance the site already keeps between a frame
+   and the thing beside it, and at tile scale the chapter or block step between rows would float
+   each row off as its own section. */
+.work-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--col-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-tile {
+  display: block;
+}
+
+/* SOFTENED CORNERS, here and on the switch — an exception to the Hard-Edge Rule, asked for
+   directly. Drawn with clip-path rather than border-radius: the cover scales on hover inside this
+   frame, and WebKit drops a rounded overflow clip while a child is transforming, which flashes
+   square corners for the length of the hover. clip-path clips the transformed child either way. */
+.work-tile .frame {
+  clip-path: inset(0 round var(--radius-soft));
+}
+
+/* Low saturation rather than the rest of the site's full greyscale: a grid of seven grey
+   rectangles reads as placeholders, and the point of seeing them all at once is telling them apart.
+   Full colour on hover, on the same transition every frame uses. The scale is the frame's own
+   (see `a:hover .frame__media`); only the filter is restated.
+
+   Behind a fine-pointer query, because these selectors outrank the frame's touch rule above — a
+   touch-screen laptop wide enough for the grid would otherwise sit at low saturation with no hover
+   to lift it. Without a hover, colour from the start, as every other frame does. */
+@media (hover: hover) and (pointer: fine) {
+  .work-tile .frame__media {
+    filter: saturate(0.45);
+  }
+
+  .work-tile:hover .frame__media,
+  .work-tile:focus-visible .frame__media {
+    filter: saturate(1);
+  }
+}
+
+/* The one line under a cover: the name in ink, then what it is, quieter. Small, because the cover
+   is the tile and this is its caption. */
+.work-tile__line {
+  margin: 14px 0 0;
+  font-size: var(--t-sm);
+  line-height: var(--lh-snug);
+  color: var(--color-ink-muted);
+  text-wrap: pretty;
+}
+
+.work-tile__name {
+  margin-right: 0.6em;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+/* ── the layout switch ───────────────────────────────────────────────────── */
+/* THE SCROLL / GRID SWITCH (ViewSwitch): a small frosted pill at the bottom-centre of the screen,
+   two words, and a dark box that slides under whichever layout is on. Its opacity is driven from
+   JS (it is there only while the work is); everything else is here.
+
+   The plate is the nav's own frost — bone at 75% over a 3px blur — so on the page it nearly
+   disappears and the words read as text, and over a picture it is just enough ground to read
+   them on. The box is ink: the one solid thing in it, so the state is legible at a glance. */
+.work-view {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(16px, 3svh, 28px);
+  /* Over the work, under the nav's plate (80) and the phone menu (90). */
+  z-index: 70;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: var(--radius-soft);
+  background-color: color-mix(in srgb, var(--color-bone) 75%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  transform: translateX(-50%);
+}
+
+/* Half the plate, less its padding, so translating it by its own width lands it exactly on the
+   second option. Equal columns are what make that a single number. */
+.work-view__slider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: calc(var(--radius-soft) - 3px);
+  background: var(--color-ink);
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+.work-view[data-view="grid"] .work-view__slider {
+  transform: translateX(100%);
+}
+
+.work-view__option {
+  position: relative;
+  padding: 7px 16px;
+  border: 0;
+  background: none;
+  color: var(--color-ink-muted);
+  font-family: var(--font-instrument), Helvetica, Arial, sans-serif;
+  font-size: var(--t-xs);
+  font-weight: 500;
+  line-height: var(--lh-flat);
+  letter-spacing: var(--track-normal);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.work-view__option:hover {
+  color: var(--color-ink);
+}
+
+/* Bone on the ink box. Stated after :hover so the pressed option never darkens back to ink. */
+.work-view__option[aria-pressed="true"] {
+  color: var(--color-bone);
+}
+
+/* The site's focus ring is currentColor, which on the pressed option is bone — invisible against
+   the plate. Ink in both states. */
+.work-view__option:focus-visible {
+  outline-color: var(--color-ink);
+  outline-offset: 2px;
 }
 
 /* ── the featured deck ────────────────────────────────────────────────────── */

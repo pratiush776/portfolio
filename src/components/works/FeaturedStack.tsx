@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
 import {
+  animate,
   cubicBezier,
   motion,
   useMotionTemplate,
+  useMotionValue,
   useMotionValueEvent,
   useScroll,
   useTransform,
@@ -17,7 +19,7 @@ import {
 import { featured, type FeaturedWork } from "@/data/works";
 import { Cover, WorkCopy } from "@/components/works/WorkCard";
 import { kerned } from "@/lib/kerning";
-import { EASE, GLIDE, useGlide } from "@/lib/motion";
+import { EASE, ENTER, GLIDE, useGlide } from "@/lib/motion";
 
 /**
  * The featured work as a pinned deck. The title and the two-column layout hold still while each
@@ -404,6 +406,9 @@ const spentAt = (index: number, position: number) =>
  */
 const WORD_IN: Span = [0.2, 0.62];
 const ROW_IN: Span = [0.34, 0.86];
+/* How far the row rises when it settles in after a switch from the grid — the grid tiles' own
+   travel (see WorkTiles), so the two layouts arrive with one gesture. */
+const SETTLE_TRAVEL = 10;
 /* Opens as the row itself starts fading in. Starting later left a window in which the row was
    already visible but the curtain had not moved, so the section introduced itself with an empty
    grey plate. */
@@ -675,7 +680,14 @@ function StackDot({ index, u }: { index: number; u: MotionValue<number> }) {
   );
 }
 
-export function FeaturedStack() {
+export function FeaturedStack({
+  enter = false,
+}: {
+  /** True when the deck has just been switched to from the grid (see ViewSwitch). The switch lands
+      the page on the section's top, where the stage's own scroll-driven arrival is already spent,
+      so without this the work would simply appear. */
+  enter?: boolean;
+}) {
   const section = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
   const [active, setActive] = useState(0);
@@ -739,8 +751,26 @@ export function FeaturedStack() {
 
   // The stage's own arrival: the word out of its clipped edge first, then the work up beneath it.
   const wordY = useTransform(approach, WORD_IN, ["125%", "0%"]);
-  const rowY = useTransform(approach, ROW_IN, [40, 0]);
-  const rowOpacity = useTransform(approach, ROW_IN, [0, 1]);
+  // Arriving by the switch, the row also settles in on a clock of its own: the grid's tile gesture —
+  // a fade and a third of the house rise — so the two layouts arrive the same way. The word above
+  // is left alone; it is the same word that was on screen a moment ago. 1 means settled, and every
+  // other arrival starts there, so this multiplies the scroll's values by nothing.
+  const settle = useMotionValue(enter ? 0 : 1);
+  useEffect(() => {
+    if (settle.get() === 1) return;
+    const controls = animate(settle, 1, ENTER);
+    return () => controls.stop();
+  }, [settle]);
+
+  const rowY = useTransform(
+    [approach, settle],
+    ([a, t]: number[]) =>
+      40 * (1 - ramp(a, ROW_IN[0], ROW_IN[1])) + SETTLE_TRAVEL * (1 - t),
+  );
+  const rowOpacity = useTransform(
+    [approach, settle],
+    ([a, t]: number[]) => ramp(a, ROW_IN[0], ROW_IN[1]) * t,
+  );
 
   return (
     <div

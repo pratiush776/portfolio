@@ -19,17 +19,26 @@ import type { FeaturedWork } from "@/data/works";
  * cut a quarter off the left and right of the two widest shots, which on a UI screenshot is the
  * interface itself.
  *
- * They sit greyscale until hovered (see .frame__media) — in the stack, until scrolled to.
+ * They sit greyscale until hovered (see .frame__media) — in the stack, until scrolled to; in the
+ * projects grid, at low saturation rather than none (see .work-tile).
  */
-export function Cover({ work }: { work: FeaturedWork }) {
-  // A dedicated still where one exists, else whatever the media itself can stand in with — a
-  // video's poster frame, or, for a work whose media IS a still, that still.
+export function Cover({
+  work,
+  sizes = "(max-width: 767px) 100vw, 52vw",
+  quality,
+}: {
+  work: FeaturedWork;
+  /** The width the frame lays out at. The default is the deck's and the flat spread's; the grid's
+      tiles are a third of the measure and say so, rather than fetching a still twice their size. */
+  sizes?: string;
+  /** Encoder quality, from `images.qualities` in next.config. Omitted, it is next/image's 75. */
+  quality?: number;
+}) {
+  // A dedicated still where one exists, else a video's poster frame. Nothing else stands in: a work
+  // whose only picture is a screenshot from its case page (Private Law's 770px home screen) gets the
+  // plate below, like MicroJournal and HomeDoc, rather than a small capture blown up to cover size.
   const still =
-    work.media.kind === "video"
-      ? work.cover ?? work.media.poster
-      : work.media.kind === "image"
-        ? work.cover ?? work.media.src
-        : work.cover;
+    work.cover ?? (work.media.kind === "video" ? work.media.poster : undefined);
 
   if (work.media.kind === "poster") {
     return (
@@ -69,7 +78,8 @@ export function Cover({ work }: { work: FeaturedWork }) {
       src={still}
       alt={work.coverAlt ?? `${work.title} — project cover`}
       fill
-      sizes="(max-width: 767px) 100vw, 52vw"
+      sizes={sizes}
+      quality={quality}
       loading="eager"
       draggable={false}
     />

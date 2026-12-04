@@ -85,7 +85,7 @@ const RISE = {
  * THE RHYTHM. One step between children, one beat before the first — so a hero, a footer, the
  * archive and a case page all cascade at the same speed and read as one hand.
  */
-const CASCADE = { stagger: 0.09, delayChildren: 0.06 } as const;
+export const CASCADE = { stagger: 0.09, delayChildren: 0.06 } as const;
 
 /**
  * THE THRESHOLD: how far a block must be into the viewport before it is allowed to arrive. A
