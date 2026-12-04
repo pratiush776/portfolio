@@ -104,7 +104,7 @@ export const past: PastChapter[] = [
     roles: [
       {
         lines: ["TaxCurb", "Software Engineer"],
-        period: "Dec 2025 — Present",
+        period: "Present",
         detail: [
           "Gated every deployment behind CI/CD compliance checks, so no push reaches production without passing them.",
           "Designed the Node, Express and Firebase Admin backend: server-side credentials, token auth, rate limiting, input validation.",
