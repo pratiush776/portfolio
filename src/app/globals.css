@@ -258,6 +258,7 @@ a {
      because a page whose side-by-side gaps drift apart reads as three layouts rather than one. */
   --col-gap: clamp(2rem, 5vw, 5rem);
 
+
   /* ── the page gutter ──────────────────────────────────────────────────────
      The air between the content and the window, hoisted out of `.gutter` so rules that need to
      reason ABOUT the margin can read it — the deck's two side rails both size themselves against
@@ -365,6 +366,7 @@ a {
 .chapters > .statement-bridge + .work-section {
   margin-top: clamp(48px, calc(27.9px + 5.35vw), 105px);
 }
+
 
 /* THE DECK IS NOT HERE, so neither is the reason for the short gap. The pinned stage needs 1024px
    (see WorkIndex); a phone gets the flat spread, whose title is on screen the moment the section
@@ -3334,8 +3336,8 @@ a.archive__link:focus-visible .archive__arrow {
   height: 0;
 }
 
-/* Everything a row has to say, in one order across all four: where, what, when, then the
-   specifics. Centred, to sit under a centred block. */
+/* Everything a row has to say, in one order across all four: the lead, the line under it, when,
+   then the specifics. Centred, to sit under a centred block. */
 .past__body {
   display: flex;
   flex-direction: column;
@@ -3361,18 +3363,18 @@ a.archive__link:focus-visible .archive__arrow {
 }
 
 /* THE SEPARATION HAS TO BEAT THE LARGEST GAP INSIDE A ROLE, or three roles read as one list of
-   nine lines. Inside, the widest step is the 22px above the specifics.
+   nine lines. Inside, the widest step is the 20px above the specifics.
 
    FIXED, NOT FLUID, AND THAT IS THE WHOLE POINT. This started as a clamp and it was wrong at both
    ends, because the thing it has to out-rank does not scale: the gaps inside a role are literal
-   px — 6, 14, 22 — identical on a phone and at 1440. A fluid separation measured against fixed
+   px — 6, 12, 20 — identical on a phone and at 1440. A fluid separation measured against fixed
    internal gaps drifts by definition, and it did: 46px at the top of the ramp was 2.1x the 22px,
    its 30px floor was 1.36x, and at 1.36x three roles ran together into one column of nine lines.
 
-   64px is 2.9x at every width, which is what "these are separate positions" needs to read as at a
+   64px is 3.2x at every width, which is what "these are separate positions" needs to read as at a
    glance rather than on inspection. Only ever spent between siblings, so the three single-role
    panels pay nothing for it. THE knob if the panel wants to be shorter — but lower it by ratio,
-   not by feel, and 44px (2x) is the floor below which the structure stops being legible. */
+   not by feel, and 40px (2x) is the floor below which the structure stops being legible. */
 .past__role + .past__role {
   margin-top: 64px;
 }
@@ -3383,8 +3385,11 @@ a.archive__link:focus-visible .archive__arrow {
 
    Tracking runs POSITIVE here, against --track-snug at statement scale. Tracking is a function
    of size, and these lines are a third of that size; at the statement's -0.015em the words
-   closed up to the point of being hard to read. */
-.past__where {
+   closed up to the point of being hard to read.
+
+   THE LEAD is the line that answers the word — on a job, the position (see `lines` in
+   data/past.ts). */
+.past__lead {
   margin: 0;
   font-family: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
   font-weight: 400;
@@ -3394,7 +3399,9 @@ a.archive__link:focus-visible .archive__arrow {
   text-wrap: balance;
 }
 
-.past__what {
+/* The line under it — on a job, the organisation — a rung down and muted, so the eye takes the
+   role first and the place as its context. */
+.past__sub {
   margin: 6px 0 0;
   font-family: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
   font-weight: 400;
@@ -3405,10 +3412,48 @@ a.archive__link:focus-visible .archive__arrow {
   text-wrap: balance;
 }
 
+/* THE ORGANISATION AS A LINK. Quiet on purpose: the arrow says "link" at rest, so the hover only
+   has to confirm it. The underline is the site's left-to-right wipe at 40% of the text's own
+   colour, so it confirms the link without becoming the loudest thing in the panel, and the arrow
+   takes the hover cue every outbound arrow on the site takes.
+
+   The rule is a background rather than .underline-link's ::after because that one belongs to an
+   inline-block, and "Instructure Startup & Innovation Studio" wraps on a phone, where an
+   inline-block's rule spans the whole measure under the last line. A background on an inline box
+   follows the text across the break. */
+.past__org-name {
+  padding-bottom: 0.08em;
+  background: linear-gradient(
+      color-mix(in srgb, currentColor 40%, transparent),
+      color-mix(in srgb, currentColor 40%, transparent)
+    )
+    left bottom / 0 1px no-repeat;
+  transition: background-size var(--dur-wipe) var(--ease);
+}
+
+.past__org:hover .past__org-name,
+.past__org:focus-visible .past__org-name {
+  background-size: 100% 1px;
+}
+
+.past__org-arrow {
+  display: inline-block;
+  margin-left: 0.3em;
+  transition:
+    transform var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease);
+}
+
+.past__org:hover .past__org-arrow,
+.past__org:focus-visible .past__org-arrow {
+  color: var(--color-accent);
+  transform: translate(2px, -2px);
+}
+
 /* The date, small and quiet under the heading — the same slot in all four panels, so a visitor
    who wants "when" always finds it in one place. Tabular figures so the four line up. */
 .past__period {
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   font-size: var(--t-xs);
   font-weight: 500;
   line-height: var(--lh-flat);
@@ -3419,28 +3464,39 @@ a.archive__link:focus-visible .archive__arrow {
 }
 
 /* The specifics: quiet meta in the text face, so the serif heading stays the thing that answers
-   the word and these read as the receipts beneath it. */
+   the word and these read as the receipts beneath it.
+
+   LEFT-ALIGNED, under a centred heading. Centred, a list of sentences gives every line a different
+   start and the eye has to hunt for each one; set flush left they share one edge and read as a
+   list. Stretched to the full 54ch column so that edge is the same in every role, not wherever
+   each list's longest line happens to end. */
 .past__detail {
+  align-self: stretch;
   list-style: none;
-  margin: 22px 0 0;
+  margin: 20px 0 0;
   padding: 0;
+  text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: var(--t-xs);
-  line-height: var(--lh-snug);
-  letter-spacing: var(--track-wide);
+  /* Sentences, not labels, so they take the reading size and the reading leading: --t-sm, the
+     short-measure leading, normal tracking, and a gap wider than the leading's own white space so
+     each item stays one item. */
+  gap: 10px;
+  font-size: var(--t-sm);
+  line-height: var(--lh-copy);
+  letter-spacing: var(--track-normal);
   color: var(--color-ink-muted);
   text-wrap: pretty;
 }
 
-/* The one link in the section. It carries the site's underline-wipe AND the arrow, because it
-   leaves the site and because a lone line of muted meta gives no other sign it is a target. */
+/* The labelled link at the foot of a role. It carries the site's underline-wipe AND the arrow,
+   because it leaves the site and because a lone line of muted meta gives no other sign it is a
+   target. */
 .past__link {
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
-  margin-top: 22px;
+  margin-top: 20px;
   font-size: var(--t-xs);
   letter-spacing: var(--track-wide);
   color: var(--color-ink-muted);

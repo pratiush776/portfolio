@@ -2,11 +2,13 @@
 
 import { useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 
 import { ArrowUpRight } from "@/components/icons";
 import { useIntro } from "@/components/intro/IntroContext";
 import { past } from "@/data/past";
+import { rememberHomeScroll } from "@/lib/homeScroll";
 import {
   DUR,
   EASE,
@@ -16,6 +18,34 @@ import {
   rise,
   useGlide,
 } from "@/lib/motion";
+
+/**
+ * Which row was open when the landing page was last left. Module state, the same lifetime as
+ * lib/homeScroll and for the same reason: a role can link to a case page ("View Project"), and the
+ * case page's back arrow returns to an offset measured with that panel OPEN. Reopening it on the
+ * way back is what keeps the offset pointing at the same place; closed, the page is a panel shorter
+ * and the arrow would land past it. Empty after a hard load, which matches what the server renders.
+ */
+let lastOpen: string | null = null;
+
+function rememberOpen(next: string | null) {
+  lastOpen = next;
+}
+
+/** The words and the arrow of a role's link — the same pair whether it leaves the site or not. */
+function PastLinkLabel({ label }: { label: string }) {
+  return (
+    <>
+      <span className="underline-link">{label}</span>
+      <ArrowUpRight
+        className="past__link-arrow"
+        width="13"
+        height="13"
+        aria-hidden
+      />
+    </>
+  );
+}
 
 /**
  * MY PAST — the background, as four words you open.
@@ -29,7 +59,7 @@ import {
  * the range comes from, before the work shows what it built. Its title is the hero's scroll cue —
  * its top edge peeks across the fold (see --hero-peek).
  *
- * Everything a row has to say lives inside its panel — where, what, when, then the specifics, in
+ * Everything a row has to say lives inside its panel — what, where, when, then the specifics, in
  * that order every time. Nothing is parked in the margin beside the word: an annotation out there
  * competes with the display type for the same glance and says a fraction of what the panel does.
  * The only thing outside the word is the + that marks the row as openable.
@@ -60,7 +90,11 @@ import {
 export function Past() {
   const reduce = useReducedMotion() ?? false;
   const { ready } = useIntro();
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpenState] = useState<string | null>(() => lastOpen);
+  const setOpen = (next: string | null) => {
+    rememberOpen(next);
+    setOpenState(next);
+  };
 
   // The glide every chapter takes (see useGlide).
   const section = useRef<HTMLElement>(null);
@@ -146,22 +180,44 @@ export function Past() {
                 }
                 inert={!isOpen}
               >
-                {/* One block per role, in the same four slots every time — where, what, when,
-                    the specifics. A chapter with one role renders exactly what it always did; the
-                    map is what lets EXPERIENCE stack three of them without inventing a second
-                    layout for the case. */}
+                {/* One block per role, in the same four slots every time — the lead, the line
+                    under it, when, the specifics. A chapter with one role renders exactly what it
+                    always did; the map is what lets EXPERIENCE stack three of them without
+                    inventing a second layout for the case. */}
                 <div className="past__body">
                   {chapter.roles.map((role) => (
                     <div className="past__role" key={role.lines[0]}>
-                      <p className="past__where">{role.lines[0]}</p>
-                      <p className="past__what">{role.lines[1]}</p>
+                      <p className="past__lead">{role.lines[0]}</p>
+                      <p className="past__sub">
+                        {/* The organisation, where it has somewhere to go. The arrow is what says
+                            so at rest — the line is quiet grey type, and without it nothing
+                            would mark it as a link until the pointer happened to cross it. */}
+                        {role.href ? (
+                          <a
+                            className="past__org"
+                            href={role.href}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <span className="past__org-name">{role.lines[1]}</span>
+                            <ArrowUpRight
+                              className="past__org-arrow"
+                              width="12"
+                              height="12"
+                              aria-hidden
+                            />
+                          </a>
+                        ) : (
+                          role.lines[1]
+                        )}
+                      </p>
 
                       {role.period ? (
                         <p className="past__period">{role.period}</p>
                       ) : null}
 
                       {/* Rendered only where there are specifics. An empty list still spends its
-                          own 22px above itself, which on the thesis row would open a gap under the
+                          own 20px above itself, which on the thesis row would open a gap under the
                           heading that reads as something missing. */}
                       {role.detail?.length ? (
                         <ul className="past__detail">
@@ -172,22 +228,27 @@ export function Past() {
                       ) : null}
 
                       {role.link ? (
-                        <a
-                          className="past__link"
-                          href={role.link.href}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          <span className="underline-link">
-                            {role.link.label}
-                          </span>
-                          <ArrowUpRight
-                            className="past__link-arrow"
-                            width="13"
-                            height="13"
-                            aria-hidden
-                          />
-                        </a>
+                        role.link.internal ? (
+                          // A case page on this site: client-navigated, in place. It records the
+                          // offset first, as every work link in the projects section does, so
+                          // the case page's back arrow returns here rather than to the top.
+                          <Link
+                            className="past__link"
+                            href={role.link.href}
+                            onClick={rememberHomeScroll}
+                          >
+                            <PastLinkLabel label={role.link.label} />
+                          </Link>
+                        ) : (
+                          <a
+                            className="past__link"
+                            href={role.link.href}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <PastLinkLabel label={role.link.label} />
+                          </a>
+                        )
                       ) : null}
                     </div>
                   ))}

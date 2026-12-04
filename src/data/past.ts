@@ -9,7 +9,7 @@
  *
  * Closed, the four words are a list of claims. Open, each one has to pay for itself, and every
  * panel answers in the same order so the four read as one form rather than four write-ups:
- * where it was, what it was, when, then the specifics.
+ * what it was, where, when, then the specifics.
  */
 /**
  * ONE ROLE, in the slots every role on the page shares.
@@ -25,24 +25,29 @@
  */
 export type PastRole = {
   /**
-   * The heading, as exactly two lines: the thing, then what it is. Usually that reads as the
-   * organisation and then the role; on the thesis, where there is no employer, it is the paper's
-   * title and then "Honors Thesis". The SLOTS are what every role shares, not the kind of noun
-   * that fills them.
+   * The heading, as exactly two lines: the lead, set large, then the line under it. On a job the
+   * lead is the POSITION and the organisation sits under it — the job before the place, because
+   * the role is the claim and the employer is the context for it. On the thesis, where there is no
+   * employer, it is the paper's title and then "Honors Thesis"; on the degree, the university and
+   * then the degree. The SLOTS are what every role shares, not the kind of noun that fills them.
    *
    * Two lines rather than one sentence because that shared shape is the whole point — the eye finds
-   * "what this was" and "what I was in it" in the same place every time instead of reading a
-   * paragraph to locate them.
+   * the two facts in the same place every time instead of reading a paragraph to locate them.
    */
   lines: [string, string];
+  /** Where the heading's SECOND line goes — the organisation, on a job: its site, or the page that
+      announces the work where that says more than a homepage would. Absent where there is nowhere
+      to send people. */
+  href?: string;
   /** When, in small type under the heading. Absent only where there is no date to state. */
   period?: string;
   /** The specifics, one per line. Quiet meta rather than prose. Absent on the thesis, whose two
       heading lines and link already say everything there is to say about it. */
   detail?: string[];
-  /** Present only where the claim is publicly verifiable — the employer's site, the MicroJournal
-      repo, the thesis. */
-  link?: { label: string; href: string };
+  /** Present only where the claim can be checked — the employer's site, the project's own case
+      page, the thesis. `internal` marks a route on this site, which opens in place rather than in
+      a new tab. */
+  link?: { label: string; href: string; internal?: boolean };
 };
 
 export type PastChapter = {
@@ -62,7 +67,7 @@ export type PastChapter = {
    * Photographs of the place, shown inside the panel under the specifics.
    *
    * They sit at the END of the panel rather than the top, so all four panels still open the same
-   * way — where, what, when, the specifics — and the eye finds each of those in the same position
+   * way — what, where, when, the specifics — and the eye finds each of those in the same position
    * whichever row it opened. A chapter with pictures simply has more after that, which is the one
    * way to add them without costing the other three their shared shape.
    *
@@ -103,7 +108,8 @@ export const past: PastChapter[] = [
     // Most recent first, which is the order a CV is read in and the order these were lived in.
     roles: [
       {
-        lines: ["TaxCurb", "Software Engineer"],
+        lines: ["Applied AI Engineer", "TaxCurb"],
+        href: "https://taxcurb.net/",
         period: "Present",
         detail: [
           "Designed the backend architecture on Node.js, Express and the Firebase Admin SDK, with server-side credential isolation, token-based auth, rate limiting and structured input validation.",
@@ -117,22 +123,26 @@ export const past: PastChapter[] = [
         // The studio is the organisation and MicroJournal is what was built in it, so the product
         // rides the role line.
         lines: [
-          "Instructure Startup & Innovation Studio",
           "MicroJournal · Tech & Infrastructure Lead",
+          "Instructure Startup & Innovation Studio",
         ],
+        href: "https://www.instructure.com/",
         period: "Spring 2026",
         detail: [
           "Built MicroJournal from zero to one in a team of four, in a studio run by Instructure's CTO and CPO.",
           "Shipped on feedback from the Instructure engineering team.",
           "Validated demand with a public waitlist, then submitted the app to the iOS App Store.",
         ],
+        // The case page rather than the repo: it is the whole product — what it is, why, and how —
+        // and the repo is one link away from there.
         link: {
-          label: "View Code",
-          href: "https://github.com/pratiush776/microjournal-app",
+          label: "View Project",
+          href: "/works/microjournal",
+          internal: true,
         },
       },
       {
-        lines: ["Caldwell University", "Systems Assistant & Student Tutor"],
+        lines: ["Systems Assistant & Student Tutor", "Caldwell University"],
         period: "2023 — 2025",
         detail: [
           "Tutored data structures, algorithms, front-end and full-stack development, reaching up to 1,500 students.",
@@ -149,7 +159,10 @@ export const past: PastChapter[] = [
     word: "NY Jets",
     roles: [
       {
-        lines: ["New York Jets", "Data Analyst"],
+        lines: ["Data Analyst", "New York Jets"],
+        // The partnership announcement rather than the club's homepage: it is the page that shows
+        // the Caldwell collaboration the detail below describes.
+        href: "https://www.newyorkjets.com/news/jets-announce-caldwell-university-as-new-higher-education-partner",
         period: "Spring 2026",
         detail: [
           "A Caldwell University collaboration with the New York Jets.",
