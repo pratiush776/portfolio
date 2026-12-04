@@ -54,10 +54,10 @@ const STRUCTURED_DATA = {
 };
 
 /**
- * The landing, in five beats: who I am → the promise → the proof → where I come from → the ask.
- * The promise is deliberately only one line: it gives the projects a lens without previewing the
- * same destinations the work index is about to show. Background follows proof, where it adds
- * credibility without delaying the first shipped artifact.
+ * The landing, in five beats: who I am → where I come from → the promise → the proof → the ask.
+ * The background comes straight after the hero, and its title is the hero's scroll cue. The promise
+ * is deliberately only one line: it gives the projects a lens without previewing the same
+ * destinations the work index is about to show.
  *
  * The work is the one pinned beat: on a desktop viewport the featured three hold still while the
  * deck scrolls through them (see FeaturedStack), then the page releases into the archive and the
@@ -77,9 +77,9 @@ export default function Home() {
       />
       <main id="main" className="chapters">
         <Hero />
+        <Past />
         <Statement />
         <WorkIndex />
-        <Past />
         <SiteFooter />
       </main>
     </>

@@ -141,8 +141,7 @@ export function MenuToggle() {
 
 /* The phone's menu carries one destination the desktop bar does not. Up there the three links sit
    in a row that has to stay short enough not to crowd the wordmark; down here they are a screen of
-   their own, and the space that buys is what a fourth one costs. My Past is the section a visitor
-   is least likely to reach by scrolling, since it sits below the whole of the work. */
+   their own, and the space that buys is what a fourth one costs. */
 const LINKS = [
   { label: "Work", href: "/#work", external: false },
   { label: "Resume", href: "/CV.pdf", external: true },

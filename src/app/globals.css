@@ -197,10 +197,10 @@ a {
      and the other three to something else. */
   --past-row-pad: clamp(12px, 3.2vh, 0.34em);
 
-  /* The compact statement is also the hero's scroll cue. This slight pull exposes only the first
-     edge of its line across the fold; the statement still reads as the start of the next chapter,
-     not as part of the hero lockup. */
-  --statement-peek: clamp(8px, 1.3vh, 16px);
+  /* The hero's scroll cue: how far the chapter under it is pulled up across the fold. Only the
+     top edge of My Past's title shows, so it reads as the start of the next chapter rather than as
+     part of the hero lockup. */
+  --hero-peek: clamp(8px, 1.3vh, 16px);
 
   /* The air between the words and the + beside them. Its own value rather than --col-gap, which
      at 5rem is for a frame standing beside its copy. */
@@ -257,6 +257,12 @@ a {
      in the hero. It was three copies of the same clamp written at three rules; it is one value
      because a page whose side-by-side gaps drift apart reads as three layouts rather than one. */
   --col-gap: clamp(2rem, 5vw, 5rem);
+
+  /* ── the one soft corner ──────────────────────────────────────────────────
+     Everything else on the site is square (the Hard-Edge Rule). The projects grid's tiles and the
+     layout switch are the exception, asked for directly, and they share this one radius so the
+     exception is a single decision rather than two. */
+  --radius-soft: 8px;
 
   /* ── the page gutter ──────────────────────────────────────────────────────
      The air between the content and the window, hoisted out of `.gutter` so rules that need to
@@ -353,11 +359,10 @@ a {
   margin-top: var(--space-chapter);
 }
 
-/* The statement is the hero's scroll cue as well as the bridge into the work. Pulling just its
-   top edge across the fold makes the next beat discoverable without folding the whole sentence
-   into the hero composition. */
-.chapters > .hero + .statement-bridge {
-  margin-top: calc(-1 * var(--statement-peek));
+/* My Past is the hero's scroll cue. Pulling just its title's top edge across the fold makes the
+   next chapter discoverable without folding it into the hero composition. */
+.chapters > .hero + .past {
+  margin-top: calc(-1 * var(--hero-peek));
 }
 
 /* PROJECTS begins behind a mask and only becomes visible on the deck's approach. A smaller
@@ -365,6 +370,13 @@ a {
    while still leaving more than a normal internal text gap beneath it. */
 .chapters > .statement-bridge + .work-section {
   margin-top: clamp(48px, calc(27.9px + 5.35vw), 105px);
+}
+
+/* The grid's title is on screen the moment the section is — no mask, no approach — so the
+   compensation above has nothing to pay for, for the same reason it does not on a phone (below).
+   A full chapter step. Same specificity as the rule above, so it has to stay after it. */
+.chapters > .statement-bridge + .work-section--grid {
+  margin-top: var(--space-chapter);
 }
 
 /* THE DECK IS NOT HERE, so neither is the reason for the short gap. The pinned stage needs 1024px
@@ -1150,7 +1162,8 @@ html.is-loading .preloader {
   /* The hero owns the whole fold, and the block is centred in it: balanced silence above and
      below, nothing of the next section peeking in. It used to stop short so that the section
      following it would crop against the viewport edge and act as a scroll cue. The compact
-     statement now handles that cue with its own small overlap, leaving this composition centred. */
+     chapter under it handles that cue with its own small overlap (see --hero-peek), leaving this
+     composition centred. */
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -1766,6 +1779,140 @@ a:focus-visible .work-card__arrow {
   .work-card__cta {
     margin-top: 28px;
   }
+}
+
+/* ── the projects grid ────────────────────────────────────────────────────── */
+/* Every project at once (WorkTiles), the switch's other answer. Desktop only — it is never rendered
+   under 1024px — so there is no phone regime to write.
+
+   Three across, one gap both ways: --col-gap is the distance the site already keeps between a frame
+   and the thing beside it, and at tile scale the chapter or block step between rows would float
+   each row off as its own section. */
+.work-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--col-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-tile {
+  display: block;
+}
+
+/* SOFTENED CORNERS, here and on the switch — an exception to the Hard-Edge Rule, asked for
+   directly. Drawn with clip-path rather than border-radius: the cover scales on hover inside this
+   frame, and WebKit drops a rounded overflow clip while a child is transforming, which flashes
+   square corners for the length of the hover. clip-path clips the transformed child either way. */
+.work-tile .frame {
+  clip-path: inset(0 round var(--radius-soft));
+}
+
+/* Low saturation rather than the rest of the site's full greyscale: a grid of seven grey
+   rectangles reads as placeholders, and the point of seeing them all at once is telling them apart.
+   Full colour on hover, on the same transition every frame uses. The scale is the frame's own
+   (see `a:hover .frame__media`); only the filter is restated.
+
+   Behind a fine-pointer query, because these selectors outrank the frame's touch rule above — a
+   touch-screen laptop wide enough for the grid would otherwise sit at low saturation with no hover
+   to lift it. Without a hover, colour from the start, as every other frame does. */
+@media (hover: hover) and (pointer: fine) {
+  .work-tile .frame__media {
+    filter: saturate(0.45);
+  }
+
+  .work-tile:hover .frame__media,
+  .work-tile:focus-visible .frame__media {
+    filter: saturate(1);
+  }
+}
+
+/* The one line under a cover: the name in ink, then what it is, quieter. Small, because the cover
+   is the tile and this is its caption. */
+.work-tile__line {
+  margin: 14px 0 0;
+  font-size: var(--t-sm);
+  line-height: var(--lh-snug);
+  color: var(--color-ink-muted);
+  text-wrap: pretty;
+}
+
+.work-tile__name {
+  margin-right: 0.6em;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+/* ── the layout switch ───────────────────────────────────────────────────── */
+/* THE SCROLL / GRID SWITCH (ViewSwitch): a small frosted pill at the bottom-centre of the screen,
+   two words, and a dark box that slides under whichever layout is on. Its opacity is driven from
+   JS (it is there only while the work is); everything else is here.
+
+   The plate is the nav's own frost — bone at 75% over a 3px blur — so on the page it nearly
+   disappears and the words read as text, and over a picture it is just enough ground to read
+   them on. The box is ink: the one solid thing in it, so the state is legible at a glance. */
+.work-view {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(16px, 3svh, 28px);
+  /* Over the work, under the nav's plate (80) and the phone menu (90). */
+  z-index: 70;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: var(--radius-soft);
+  background-color: color-mix(in srgb, var(--color-bone) 75%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  transform: translateX(-50%);
+}
+
+/* Half the plate, less its padding, so translating it by its own width lands it exactly on the
+   second option. Equal columns are what make that a single number. */
+.work-view__slider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: calc(var(--radius-soft) - 3px);
+  background: var(--color-ink);
+  transition: transform var(--dur-hover) var(--ease);
+}
+
+.work-view[data-view="grid"] .work-view__slider {
+  transform: translateX(100%);
+}
+
+.work-view__option {
+  position: relative;
+  padding: 7px 16px;
+  border: 0;
+  background: none;
+  color: var(--color-ink-muted);
+  font-family: var(--font-instrument), Helvetica, Arial, sans-serif;
+  font-size: var(--t-xs);
+  font-weight: 500;
+  line-height: var(--lh-flat);
+  letter-spacing: var(--track-normal);
+  transition: color var(--dur-hover) var(--ease);
+}
+
+.work-view__option:hover {
+  color: var(--color-ink);
+}
+
+/* Bone on the ink box. Stated after :hover so the pressed option never darkens back to ink. */
+.work-view__option[aria-pressed="true"] {
+  color: var(--color-bone);
+}
+
+/* The site's focus ring is currentColor, which on the pressed option is bone — invisible against
+   the plate. Ink in both states. */
+.work-view__option:focus-visible {
+  outline-color: var(--color-ink);
+  outline-offset: 2px;
 }
 
 /* ── the featured deck ────────────────────────────────────────────────────── */
@@ -3334,8 +3481,8 @@ a.archive__link:focus-visible .archive__arrow {
   height: 0;
 }
 
-/* Everything a row has to say, in one order across all four: where, what, when, then the
-   specifics. Centred, to sit under a centred block. */
+/* Everything a row has to say, in one order across all four: the lead, the line under it, when,
+   then the specifics. Centred, to sit under a centred block. */
 .past__body {
   display: flex;
   flex-direction: column;
@@ -3361,18 +3508,18 @@ a.archive__link:focus-visible .archive__arrow {
 }
 
 /* THE SEPARATION HAS TO BEAT THE LARGEST GAP INSIDE A ROLE, or three roles read as one list of
-   nine lines. Inside, the widest step is the 22px above the specifics.
+   nine lines. Inside, the widest step is the 20px above the specifics.
 
    FIXED, NOT FLUID, AND THAT IS THE WHOLE POINT. This started as a clamp and it was wrong at both
    ends, because the thing it has to out-rank does not scale: the gaps inside a role are literal
-   px — 6, 14, 22 — identical on a phone and at 1440. A fluid separation measured against fixed
+   px — 6, 12, 20 — identical on a phone and at 1440. A fluid separation measured against fixed
    internal gaps drifts by definition, and it did: 46px at the top of the ramp was 2.1x the 22px,
    its 30px floor was 1.36x, and at 1.36x three roles ran together into one column of nine lines.
 
-   64px is 2.9x at every width, which is what "these are separate positions" needs to read as at a
+   64px is 3.2x at every width, which is what "these are separate positions" needs to read as at a
    glance rather than on inspection. Only ever spent between siblings, so the three single-role
    panels pay nothing for it. THE knob if the panel wants to be shorter — but lower it by ratio,
-   not by feel, and 44px (2x) is the floor below which the structure stops being legible. */
+   not by feel, and 40px (2x) is the floor below which the structure stops being legible. */
 .past__role + .past__role {
   margin-top: 64px;
 }
@@ -3383,8 +3530,11 @@ a.archive__link:focus-visible .archive__arrow {
 
    Tracking runs POSITIVE here, against --track-snug at statement scale. Tracking is a function
    of size, and these lines are a third of that size; at the statement's -0.015em the words
-   closed up to the point of being hard to read. */
-.past__where {
+   closed up to the point of being hard to read.
+
+   THE LEAD is the line that answers the word — on a job, the position (see `lines` in
+   data/past.ts). */
+.past__lead {
   margin: 0;
   font-family: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
   font-weight: 400;
@@ -3394,7 +3544,9 @@ a.archive__link:focus-visible .archive__arrow {
   text-wrap: balance;
 }
 
-.past__what {
+/* The line under it — on a job, the organisation — a rung down and muted, so the eye takes the
+   role first and the place as its context. */
+.past__sub {
   margin: 6px 0 0;
   font-family: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
   font-weight: 400;
@@ -3405,10 +3557,48 @@ a.archive__link:focus-visible .archive__arrow {
   text-wrap: balance;
 }
 
+/* THE ORGANISATION AS A LINK. Quiet on purpose: the arrow says "link" at rest, so the hover only
+   has to confirm it. The underline is the site's left-to-right wipe at 40% of the text's own
+   colour, so it confirms the link without becoming the loudest thing in the panel, and the arrow
+   takes the hover cue every outbound arrow on the site takes.
+
+   The rule is a background rather than .underline-link's ::after because that one belongs to an
+   inline-block, and "Instructure Startup & Innovation Studio" wraps on a phone, where an
+   inline-block's rule spans the whole measure under the last line. A background on an inline box
+   follows the text across the break. */
+.past__org-name {
+  padding-bottom: 0.08em;
+  background: linear-gradient(
+      color-mix(in srgb, currentColor 40%, transparent),
+      color-mix(in srgb, currentColor 40%, transparent)
+    )
+    left bottom / 0 1px no-repeat;
+  transition: background-size var(--dur-wipe) var(--ease);
+}
+
+.past__org:hover .past__org-name,
+.past__org:focus-visible .past__org-name {
+  background-size: 100% 1px;
+}
+
+.past__org-arrow {
+  display: inline-block;
+  margin-left: 0.3em;
+  transition:
+    transform var(--dur-hover) var(--ease),
+    color var(--dur-hover) var(--ease);
+}
+
+.past__org:hover .past__org-arrow,
+.past__org:focus-visible .past__org-arrow {
+  color: var(--color-accent);
+  transform: translate(2px, -2px);
+}
+
 /* The date, small and quiet under the heading — the same slot in all four panels, so a visitor
    who wants "when" always finds it in one place. Tabular figures so the four line up. */
 .past__period {
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   font-size: var(--t-xs);
   font-weight: 500;
   line-height: var(--lh-flat);
@@ -3419,28 +3609,39 @@ a.archive__link:focus-visible .archive__arrow {
 }
 
 /* The specifics: quiet meta in the text face, so the serif heading stays the thing that answers
-   the word and these read as the receipts beneath it. */
+   the word and these read as the receipts beneath it.
+
+   LEFT-ALIGNED, under a centred heading. Centred, a list of sentences gives every line a different
+   start and the eye has to hunt for each one; set flush left they share one edge and read as a
+   list. Stretched to the full 54ch column so that edge is the same in every role, not wherever
+   each list's longest line happens to end. */
 .past__detail {
+  align-self: stretch;
   list-style: none;
-  margin: 22px 0 0;
+  margin: 20px 0 0;
   padding: 0;
+  text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: var(--t-xs);
-  line-height: var(--lh-snug);
-  letter-spacing: var(--track-wide);
+  /* Sentences, not labels, so they take the reading size and the reading leading: --t-sm, the
+     short-measure leading, normal tracking, and a gap wider than the leading's own white space so
+     each item stays one item. */
+  gap: 10px;
+  font-size: var(--t-sm);
+  line-height: var(--lh-copy);
+  letter-spacing: var(--track-normal);
   color: var(--color-ink-muted);
   text-wrap: pretty;
 }
 
-/* The one link in the section. It carries the site's underline-wipe AND the arrow, because it
-   leaves the site and because a lone line of muted meta gives no other sign it is a target. */
+/* The labelled link at the foot of a role. It carries the site's underline-wipe AND the arrow,
+   because it leaves the site and because a lone line of muted meta gives no other sign it is a
+   target. */
 .past__link {
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
-  margin-top: 22px;
+  margin-top: 20px;
   font-size: var(--t-xs);
   letter-spacing: var(--track-wide);
   color: var(--color-ink-muted);

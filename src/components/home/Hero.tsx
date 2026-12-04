@@ -40,7 +40,7 @@ export function Hero() {
 
   // Only the LEAVING half ever runs here: the hero opens at the top of the document, so its
   // entering window is already spent before a visitor can scroll. What is left is the hero holding
-  // back a little as the statement comes up past it — which is the one seam on the page where the
+  // back a little as My Past comes up past it — which is the one seam on the page where the
   // two blocks deliberately overlap, and so the one where a difference in speed reads most.
   const section = useRef<HTMLElement>(null);
   const { drift } = useGlide(section);

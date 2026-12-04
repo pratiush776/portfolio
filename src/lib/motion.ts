@@ -85,7 +85,7 @@ const RISE = {
  * THE RHYTHM. One step between children, one beat before the first — so a hero, a footer, the
  * archive and a case page all cascade at the same speed and read as one hand.
  */
-const CASCADE = { stagger: 0.09, delayChildren: 0.06 } as const;
+export const CASCADE = { stagger: 0.09, delayChildren: 0.06 } as const;
 
 /**
  * THE THRESHOLD: how far a block must be into the viewport before it is allowed to arrive. A
@@ -155,6 +155,26 @@ export function reveal(delay = 0): MotionProps {
     whileInView: RISE.visible,
     viewport: { once: true, margin: THRESHOLD },
     transition: delay ? { ...ENTER, delay } : ENTER,
+  };
+}
+
+/**
+ * A block that arrives on the intro's cue rather than on scroll — for the one thing outside the hero
+ * already on screen when the curtain lifts: the chapter whose top edge peeks across the fold.
+ * `reveal` would hold it until the visitor scrolled, and left at rest it sits there finished while
+ * the hero is still arriving above it.
+ *
+ * `after` is its place in a STAGGER cascade, counted in children, so it lands as that cascade's
+ * next beat and the two read as one gesture rather than as two entrances.
+ */
+export function cue(on: boolean, after = 0): MotionProps {
+  return {
+    initial: RISE.hidden,
+    animate: on ? RISE.visible : RISE.hidden,
+    transition: {
+      ...ENTER,
+      delay: CASCADE.delayChildren + after * CASCADE.stagger,
+    },
   };
 }
 

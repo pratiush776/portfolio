@@ -77,6 +77,10 @@ export type FeaturedWork = {
   /** A short, definition-style gloss. The case page uses it as the brief, falling back to
       `description` when absent. */
   tagline?: string;
+  /** A few words on what it is — the projects grid's one small line under each cover, after the
+      name. Shorter than `tagline` on purpose: a tile is a third of the measure, and this has to
+      hold one line there. */
+  gist: string;
   /** A terse one-liner used only when this work shows as an archive row (secondary tier) —
       shorter than `description`, which is the grid and case-page voice. */
   archiveNote?: string;
@@ -115,6 +119,7 @@ export const works: FeaturedWork[] = [
     role: "Software Engineer",
     tagline:
       "A platform that connects college athletes with brands centralizing NIL deals.",
+    gist: "NIL deals for athletes and brands",
     description:
       "NILINK connects college athletes and local brands through discovery, campaign & application management and deal tracking adhering to NIL laws. This was a software engineering capstone project where my role was Full-Stack Software Engineer.",
     caseStudy: {
@@ -167,6 +172,7 @@ export const works: FeaturedWork[] = [
     role: "Founder",
     tagline:
       "Focus app that generates customizable background music in real time.",
+    gist: "Real-time music for focus",
     description:
       "A focus app that composes its audio in real time instead of looping a playlist. The engine paces every session through an entry, anchor, sustain, and re-focus arc, so the sound shifts with your attention rather than against it.",
     caseStudy: {
@@ -220,6 +226,7 @@ export const works: FeaturedWork[] = [
     role: "Startup studio · Tech & Infrastructure Lead",
     tagline:
       "A journaling app that replaces the blank page with two or three prompts a day.",
+    gist: "Journaling in a few prompts a day",
     archiveNote:
       "Habit-first micro-journaling app for iOS, built zero to one in Instructure's startup studio.",
     description:
@@ -267,6 +274,7 @@ export const works: FeaturedWork[] = [
     role: "Hackathon · Backend & LLM integration",
     tagline:
       "A research assistant that is completely local and keeps confidential files off the cloud.",
+    gist: "Local RAG agent for legal records",
     archiveNote: "Completely local RAG agent for confidential legal records.",
     description:
       "A research assistant for law firms that can't ship documents to the cloud. Ingestion, embeddings, retrieval, and generation all run on local infrastructure, so decades of confidential records become searchable without a byte leaving the building.",
@@ -313,6 +321,7 @@ export const works: FeaturedWork[] = [
     year: "2025",
     role: "Full-stack Engineer",
     tagline: "A local café & bakery website optimized for homely experience.",
+    gist: "Website for a local café & bakery",
     description:
       "A real website for a real bakery. I led design and development for a local business owner: story, services, testimonials, and a CMS they update without calling me. Small project, real stakes, actual customers.",
     caseStudy: {
@@ -369,6 +378,7 @@ export const works: FeaturedWork[] = [
     role: "Hackathon start · Finished solo",
     tagline:
       "A symptom checker that gives you a read, then sends you to a doctor.",
+    gist: "AI symptom checker",
     archiveNote:
       "AI health diagnoser that predicts possible conditions based on input symptoms.",
     description:
@@ -416,6 +426,7 @@ export const works: FeaturedWork[] = [
     role: "Solo build · First full-stack app",
     tagline:
       "A weekly chore rota housemates settle once instead of arguing about daily.",
+    gist: "Chore rota for housemates",
     archiveNote:
       "Chore management web app project made for housemates. Built from scratch with Vanilla JS and Express.",
     description:
