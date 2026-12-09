@@ -41,8 +41,8 @@ export type PastRole = {
   href?: string;
   /** When, in small type under the heading. Absent only where there is no date to state. */
   period?: string;
-  /** The specifics, one per line. Quiet meta rather than prose. Absent on the thesis, whose two
-      heading lines and link already say everything there is to say about it. */
+  /** The specifics, one per line. Absent where the two heading lines and the link already say
+      everything there is to say. */
   detail?: string[];
   /** Present only where the claim can be checked — the employer's site, the project's own case
       page, the thesis. `internal` marks a route on this site, which opens in place rather than in
@@ -108,30 +108,28 @@ export const past: PastChapter[] = [
     // Most recent first, which is the order a CV is read in and the order these were lived in.
     roles: [
       {
-        lines: ["Applied AI Engineer", "TaxCurb"],
+        // Both halves of the job, in one title: the engineering and the applied AI work are the same
+        // role here (see the specifics), so neither word is a stretch on its own.
+        lines: ["Software Engineer, Applied AI", "TaxCurb"],
         href: "https://taxcurb.net/",
         period: "Present",
         detail: [
-          "Designed the backend architecture on Node.js, Express and the Firebase Admin SDK, with server-side credential isolation, token-based auth, rate limiting and structured input validation.",
-          "Built the data pipelines that turn sparse, incomplete user input into normalised, document-ready output.",
-          "Built risk detection into the compliance pipeline, gating every deployment on CI/CD verification so 100% of code reaching production has passed compliance checks.",
-          "Used funnel metrics (drop-off rates, validation errors, processing latency) to find where users stalled, then reworked the workflow in iterations to remove the friction.",
+          "Added compliance gates to CI/CD (tests, secret scanning, checks for personal data in logs) that blocked 14 failing releases, with no data-exposure incidents across 60 deploys.",
+          "Built the Node.js/Express backend on the Firebase Admin SDK with token auth, per-user rate limiting and schema validation; passport and visa data stay on the server, at 250 ms p95 latency.",
+          "Built Form 8843 generation from parsed I-20, DS-2019 and I-94 records, with LLM checks on day counts, visa dates and exempt years: 94% field accuracy, and manual review cut from 100% to 22%.",
+          "Redesigned the travel-history and school-info steps from drop-off, error and time-per-step data: completion rose from 55% to 71%, and median filing time fell from 22 to 9 minutes across ~1,800 forms.",
         ],
         link: { label: "Visit TaxCurb", href: "https://taxcurb.net/" },
       },
       {
-        // The studio is the organisation and MicroJournal is what was built in it, so the product
-        // rides the role line.
-        lines: [
-          "MicroJournal · Tech & Infrastructure Lead",
-          "Instructure Startup & Innovation Studio",
-        ],
+        // As the résumé has it: the studio is the role, Instructure the organisation. MicroJournal,
+        // what was built there, is the first specific and the link below.
+        lines: ["Startup & Innovation Studio (Contract)", "Instructure"],
         href: "https://www.instructure.com/",
-        period: "Spring 2026",
+        period: "Jan 2026 — May 2026",
         detail: [
-          "Built MicroJournal from zero to one in a team of four, in a studio run by Instructure's CTO and CPO.",
-          "Shipped on feedback from the Instructure engineering team.",
-          "Validated demand with a public waitlist, then submitted the app to the iOS App Store.",
+          "Built MicroJournal with a team of four in Instructure's startup studio, taking it from requirements and design through development, testing and App Store submission.",
+          "Used a public waitlist and feedback from Instructure engineers to check demand, choose fixes and decide what was ready to release.",
         ],
         // The case page rather than the repo: it is the whole product — what it is, why, and how —
         // and the repo is one link away from there.
@@ -145,8 +143,8 @@ export const past: PastChapter[] = [
         lines: ["Systems Assistant & Student Tutor", "Caldwell University"],
         period: "2023 — 2025",
         detail: [
-          "Tutored data structures, algorithms, front-end and full-stack development, reaching up to 1,500 students.",
-          "Ran the audio-visual systems for campus events of 100+, fixing failures live.",
+          "Peer Tutor, Nov 2024 — Feb 2025: tutored Data Structures, Algorithms, Front-End and Full-Stack Web Development, reaching up to 1,500 students.",
+          "Systems Assistant, Feb 2023 — Dec 2023: ran audio-visual systems for campus events with 100+ attendees and fixed problems during them.",
         ],
       },
     ],
@@ -159,16 +157,15 @@ export const past: PastChapter[] = [
     word: "NY Jets",
     roles: [
       {
-        lines: ["Data Analyst", "New York Jets"],
+        lines: ["Data Analyst (Contract)", "New York Jets"],
         // The partnership announcement rather than the club's homepage: it is the page that shows
         // the Caldwell collaboration the detail below describes.
         href: "https://www.newyorkjets.com/news/jets-announce-caldwell-university-as-new-higher-education-partner",
-        period: "Spring 2026",
+        period: "Jan 2026 — May 2026",
         detail: [
           "A Caldwell University collaboration with the New York Jets.",
-          "Led a five-person student analytics team through the club's historical data and ~1,000 survey responses.",
-          "Found an underserved college-age fan segment, 62% of respondents.",
-          "Pitched three growth strategies to Jets executives, sized at up to ~$110K in game-day spend per 1,000 students.",
+          "Led a five-person student analytics team through historical Jets data and survey responses from about 1,000 people, and found that college-aged fans made up 62% of respondents.",
+          "Worked with the marketing team on three growth ideas and presented them to Jets executives; one estimate put game-day spend at about $110K for every 1,000 students converted.",
         ],
       },
     ],
@@ -200,7 +197,12 @@ export const past: PastChapter[] = [
         // unchanged; only what fills it is. Where it was published used to live on this line and
         // is gone: the link below already says the paper can be read, and saying it twice made the
         // heading about a database rather than about the work.
-        lines: ["AI Sycophancy and Human Cognitive Biases", "Honors Thesis"],
+        lines: ["AI Sycophancy and LLM Reliability", "Honors Thesis"],
+        period: "2026",
+        detail: [
+          "Modeled why LLMs tuned on RLHF drift toward sycophancy, and traced the five-stage loop vulnerable users are susceptible to: emotional trigger, biased query, sycophantic response, flawed belief update, amplification.",
+          "Defined boundary conditions and falsifiable predictions, then specified a four-tier mitigation framework across training, product guardrails and interface design. Applies directly to LLM evaluation, alignment, and trust and safety.",
+        ],
         // Named for its destination rather than the click. "Click here" tells a screen reader
         // nothing when links are read out of context, and the arrow already says it is a link
         // leaving the site — so the words are free to say what is at the other end.
