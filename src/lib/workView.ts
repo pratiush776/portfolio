@@ -10,11 +10,12 @@ import { useSyncExternalStore } from "react";
  * Module state, the same lifetime as lib/homeScroll and for the same reason: it has to outlive the
  * landing page unmounting. A visitor who opens a case from the grid and comes back should land on
  * the grid — and the back arrow's remembered offset was measured in the grid's layout, so coming
- * back to the deck would put them somewhere else entirely. A hard load starts on the deck again.
+ * back to the deck would put them somewhere else entirely. A hard load starts on the grid again —
+ * the default, since it shows every project at once.
  */
 export type WorkView = "scroll" | "grid";
 
-let current: WorkView = "scroll";
+let current: WorkView = "grid";
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -30,11 +31,11 @@ export function setWorkView(next: WorkView) {
   listeners.forEach((listener) => listener());
 }
 
-/** The server always answers "scroll", so the first paint matches what was served. */
+/** The server answers the default, so the first client render matches what was served. */
 export function useWorkView(): WorkView {
   return useSyncExternalStore(
     subscribe,
     () => current,
-    () => "scroll",
+    () => "grid",
   );
 }

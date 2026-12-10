@@ -500,12 +500,42 @@ export function getWork(slug: string): FeaturedWork | undefined {
 /** The archive list: every secondary-tier case work, each row linking in to its own case page.
     Newest-first falls out of the `works` order — MicroJournal (2026) → RAG (2024) → HomeDoc (2023)
     → RoomMates (2022). */
-export const archive: ArchiveWork[] = works
-  .filter((work) => work.tier === "secondary")
-  .map((work) => ({
+/**
+ * Work that is real and on the résumé but has no case page yet. It appears in the archive and the
+ * projects grid marked "Coming soon", and links nowhere — a row that went to an empty page would
+ * be worse than a row that honestly does not go anywhere yet. When its case page lands, it moves
+ * into `works` and out of here.
+ */
+export type UpcomingWork = {
+  title: string;
+  /** The grid tile's one line, as `gist` is for a work (see FeaturedWork). */
+  gist: string;
+  /** The archive row's one-liner, as `archiveNote` is for a work. */
+  note: string;
+};
+
+export const upcoming: UpcomingWork[] = [
+  {
+    title: "Splash",
+    gist: "Private AI assistant, on-device",
+    note: "Local-first private AI assistant for mail, calendar and files, on a 4B on-device model.",
+  },
+];
+
+export const archive: ArchiveWork[] = [
+  // Newest first, as the rest of the list runs.
+  ...upcoming.map((work) => ({
     title: work.title,
-    year: work.year,
-    note: work.archiveNote ?? work.description,
-    href: `/works/${work.slug}`,
-    internal: true,
-  }));
+    year: "Coming soon",
+    note: work.note,
+  })),
+  ...works
+    .filter((work) => work.tier === "secondary")
+    .map((work) => ({
+      title: work.title,
+      year: work.year,
+      note: work.archiveNote ?? work.description,
+      href: `/works/${work.slug}`,
+      internal: true,
+    })),
+];

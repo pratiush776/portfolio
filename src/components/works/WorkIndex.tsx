@@ -33,9 +33,9 @@ import { setWorkView, useWorkView, type WorkView } from "@/lib/workView";
  * case page, sides alternating row to row. Both read from the same `Cover` and `WorkCopy`, so
  * neither can quietly drift from the other.
  *
- * On a desktop viewport a switch floating at the foot of the screen (see ViewSwitch) offers the
- * other way to see the work: every project at once as a grid (see WorkTiles), which takes the
- * archive into itself. Narrower than that there is no deck to choose against, so there is no
+ * On a desktop viewport the work opens as a grid of every project at once (see WorkTiles), which
+ * takes the archive into itself; a switch floating at the foot of the screen (see ViewSwitch)
+ * offers the deck instead. Narrower than that there is no deck to choose against, so there is no
  * switch, and the flat spread is the layout whatever was chosen on a wider screen.
  */
 export function WorkIndex() {
