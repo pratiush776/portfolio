@@ -217,8 +217,8 @@ export function Past() {
                       ) : null}
 
                       {/* Rendered only where there are specifics. An empty list still spends its
-                          own 20px above itself, which on the thesis row would open a gap under the
-                          heading that reads as something missing. */}
+                          own 20px above itself, which on a row without them would open a gap under
+                          the heading that reads as something missing. */}
                       {role.detail?.length ? (
                         <ul className="past__detail">
                           {role.detail.map((line) => (
