@@ -5,7 +5,7 @@ import { motion, useReducedMotion, type Variants } from "motion/react";
 import { ArrowUpRight } from "@/components/icons";
 import { kerned } from "@/lib/kerning";
 import { ENTER, STAGGER, THRESHOLD, rise } from "@/lib/motion";
-import { GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
+import { GITHUB_URL, LINKEDIN_URL, PERSON } from "@/lib/site";
 
 /**
  * The page's only inverted surface — ink field, bone text — and its sign-off. Contact and
@@ -57,9 +57,8 @@ export function SiteFooter() {
             className="footer__status"
             variants={reduce ? undefined : rise}
           >
-            {/* The same title the hero opens with. These two are the only places the site names
-                the role, so they have to agree. */}
-            <p className="footer__status-role">Software Engineer</p>
+            {/* The same title the hero opens with, from the one place it is defined. */}
+            <p className="footer__status-role">{PERSON.role}</p>
             <p className="footer__status-line">Open to new opportunities</p>
             <p className="footer__status-line">
               Based in USA · open to relocation

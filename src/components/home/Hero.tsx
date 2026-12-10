@@ -8,6 +8,7 @@ import { TypedLine } from "@/components/home/TypedLine";
 import { useIntro } from "@/components/intro/IntroContext";
 import { kerned } from "@/lib/kerning";
 import { STAGGER, rise, useGlide } from "@/lib/motion";
+import { PERSON } from "@/lib/site";
 
 /**
  * The opening, as one sentence down the page's centre line: the script greeting, the name at
@@ -117,7 +118,7 @@ export function Hero() {
               {/* The anchor: a fixed noun that answers "who is this", so the moving line below
                   can answer "what do they do" without a visitor having to wait out a cycle to
                   learn either. */}
-              <p className="hero__role note">Software Engineer</p>
+              <p className="hero__role note">{PERSON.role}</p>
               <p className="hero__tagline h3">
                 <TypedLine start={ready} reduced={reduce} />
               </p>

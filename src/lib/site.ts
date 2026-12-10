@@ -4,10 +4,11 @@ export const SITE_URL = "https://www.pratiush.com";
 
 /** Who the site is, as search results and link previews state it. The title leads with the full
     name because that is what people search for; the all-caps wordmark is the site's own voice and
-    stays on the page. */
+    stays on the page. `role` is also the title the hero and the footer show, so every place the
+    site names the role says the same thing — and it matches the TaxCurb heading in My Past. */
 export const PERSON = {
   name: "Pratiush Karki",
-  role: "Software Engineer",
+  role: "Software Engineer, Applied AI",
   region: "New Jersey",
 } as const;
 
