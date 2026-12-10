@@ -404,7 +404,7 @@ const spentAt = (index: number, position: number) =>
  * It is also the only element here whose position is permanent. Once it has landed it holds for the
  * whole pin — projects hand over underneath it and it does not reanimate for any of them.
  */
-const WORD_IN: Span = [0.2, 0.62];
+export const WORD_IN: Span = [0.2, 0.62];
 const ROW_IN: Span = [0.34, 0.86];
 /* How far the row rises when it settles in after a switch from the grid — the grid tiles' own
    travel (see WorkTiles), so the two layouts arrive with one gesture. */
@@ -791,8 +791,8 @@ export function FeaturedStack({
             <h2 className="projects-word display" aria-label="Projects">
               {/* The J descends well below the baseline at this scale, so the clip carries a
                   little extra room under it and the word starts further down to match. */}
-              <span className="stack__word-clip">
-                <motion.span className="stack__word" style={{ y: wordY }}>
+              <span className="projects-word__clip">
+                <motion.span className="projects-word__ride" style={{ y: wordY }}>
                   {/* Same optical spacing as the flat layout's word — the two are the same
                       heading at the same size, one per breakpoint. */}
                   {kerned("Projects").map(({ char, style }, i) => (

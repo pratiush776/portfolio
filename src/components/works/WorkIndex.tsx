@@ -124,7 +124,7 @@ export function WorkIndex() {
       ) : null}
 
       {grid ? (
-        <WorkTiles />
+        <WorkTiles approach={approach} />
       ) : stacked ? (
         <FeaturedStack enter={switchedToDeck} />
       ) : (

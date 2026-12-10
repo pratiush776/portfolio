@@ -1256,7 +1256,7 @@ html.is-loading .preloader {
 
    A descendant selector rather than a child one, because two of the three words sit inside a
    mask: the footer's letters are under .footer__line-inner and the deck's are under
-   .stack__word. Reaching every span under .display is safe — the fallback is 0, so the spans
+   .projects-word__ride. Reaching every span under .display is safe — the fallback is 0, so the spans
    that are not letters (the hero bracket's parens, the clip wrappers themselves) resolve to
    `margin-right: 0`, which is what they already had. */
 .display span {
@@ -1818,8 +1818,12 @@ a:focus-visible .work-card__arrow {
    touch-screen laptop wide enough for the grid would otherwise sit at low saturation with no hover
    to lift it. Without a hover, colour from the start, as every other frame does. */
 @media (hover: hover) and (pointer: fine) {
+  /* On its own compositor layer, so the hover's filter and scale run on the GPU. Left to the main
+     thread, a saturate() over a quality-90 still is a full repaint every frame of the 0.7s, and
+     with eight tiles on screen that is the stutter. */
   .work-tile .frame__media {
     filter: saturate(0.45);
+    will-change: filter, transform;
   }
 
   .work-tile:hover .frame__media,
@@ -2035,7 +2039,7 @@ a:focus-visible .work-card__arrow {
 /* The word rides up from behind a clipped edge as the stage arrives. Kumbh's J drops well under
    the baseline at display scale, so the clip carries room for it and gives it back as negative
    margin — the descender is never shaved, and the layout is unchanged. */
-.stack__word-clip {
+.projects-word__clip {
   display: block;
   overflow: hidden;
   /* Sub-1 leading means the glyphs overflow their line box at BOTH edges, so the clip is opened
@@ -2048,7 +2052,7 @@ a:focus-visible .work-card__arrow {
   margin-bottom: -0.16em;
 }
 
-.stack__word {
+.projects-word__ride {
   display: block;
 }
 

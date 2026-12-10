@@ -1,12 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useTransform,
+  type MotionValue,
+  type Variants,
+} from "motion/react";
 
 import { featured, upcoming, works, type FeaturedWork } from "@/data/works";
 import { Cover } from "@/components/works/WorkCard";
+import { WORD_IN } from "@/components/works/FeaturedStack";
 import { kerned } from "@/lib/kerning";
-import { CASCADE, ENTER, THRESHOLD } from "@/lib/motion";
+import { CASCADE, ENTER } from "@/lib/motion";
 
 /**
  * Every project at once, as a grid — the other answer to the switch at the foot of the screen (see
@@ -22,12 +29,20 @@ import { CASCADE, ENTER, THRESHOLD } from "@/lib/motion";
 const SECONDARY = works.filter((work) => work.tier === "secondary");
 
 /**
- * Only the tiles arrive. The PROJECTS word above them stays put rather than performing an entrance
- * of its own.
+ * THE ARRIVAL. The PROJECTS word rides up out of its clipped edge on the section's approach — the
+ * deck's own word, on the deck's own window (WORD_IN), so the two layouts introduce themselves the
+ * same way. Scroll-driven rather than timed, which is what keeps it from replaying: a switch, or the
+ * back arrow from a case page, lands the page past the window, where the word has already landed.
  *
- * The tiles get a lighter version of the house rise — a third of its travel — because eight of
- * them arriving at full travel reads as the grid assembling itself; they only need to settle in.
+ * The tiles follow on their own threshold, set deep enough that the word has landed before they
+ * start (see TILES_AT). They get a lighter version of the house rise — a third of its travel —
+ * because eight of them arriving at full travel reads as the grid assembling itself; they only
+ * need to settle in.
  */
+/* The tiles' threshold. The list starts roughly a title and a block step below the section's top,
+   so at the shared -15% it entered while the word was still rising; at -35% the section's top is
+   past WORD_IN's end (0.62) by the time the first tile moves. */
+const TILES_AT = "0px 0px -35% 0px";
 const TILES: Variants = {
   hidden: {},
   visible: {
@@ -43,8 +58,14 @@ const TILE: Variants = {
   visible: { opacity: 1, y: 0, transition: ENTER },
 };
 
-export function WorkTiles() {
+export function WorkTiles({
+  approach,
+}: {
+  /** 0 → 1 as the section's top travels from the screen's foot to its head (WorkIndex owns it). */
+  approach: MotionValue<number>;
+}) {
   const reduce = useReducedMotion() ?? false;
+  const wordY = useTransform(approach, WORD_IN, ["125%", "0%"]);
 
   return (
     <div className="gutter measure">
@@ -52,11 +73,19 @@ export function WorkTiles() {
         {/* Split for optical spacing — the C and the T close to 39 units unkerned, the
             tightest join in either display word. aria-label carries the real text. */}
         <h2 className="projects-word display" aria-label="Projects">
-          {kerned("Projects").map(({ char, style }, i) => (
-            <span key={i} style={style}>
-              {char}
-            </span>
-          ))}
+          {/* The deck's clip, with room for the J's descender. */}
+          <span className="projects-word__clip">
+            <motion.span
+              className="projects-word__ride"
+              style={reduce ? undefined : { y: wordY }}
+            >
+              {kerned("Projects").map(({ char, style }, i) => (
+                <span key={i} style={style}>
+                  {char}
+                </span>
+              ))}
+            </motion.span>
+          </span>
         </h2>
       </div>
 
@@ -65,7 +94,7 @@ export function WorkTiles() {
         variants={reduce ? undefined : TILES}
         initial={reduce ? false : "hidden"}
         whileInView={reduce ? undefined : "visible"}
-        viewport={{ once: true, margin: THRESHOLD }}
+        viewport={{ once: true, margin: TILES_AT }}
       >
         {upcoming.map((work) => (
           <motion.li key={work.title} variants={reduce ? undefined : TILE}>
