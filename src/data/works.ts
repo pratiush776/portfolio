@@ -112,6 +112,80 @@ export type ArchiveWork = {
 
 export const works: FeaturedWork[] = [
   {
+    title: "Splash",
+    slug: "splash",
+    tier: "primary",
+    year: "2026",
+    role: "Solo build",
+    tagline:
+      "A private AI assistant that runs on your Mac and changes nothing without your approval.",
+    gist: "Private AI assistant, on-device",
+    description:
+      "A local-first assistant for mail, calendar, reminders and files. It runs a 4B model on the Mac, remembers you across chats, takes voice in and out, and changes nothing until you approve the card it shows you.",
+    caseStudy: {
+      why: "A capable assistant for your mail, calendar and files usually means handing all of them to a cloud service. I wanted one that stays on my own machine and is straight about what it did: local, and honest about itself.",
+      what: "I built Splash end to end. It reads Gmail over MCP, along with calendar, reminders and files; it remembers you across chats; and it takes voice, with speech in and out both running on the Mac. Nothing changes without an approval card. It installs as an app and works at phone width. The demo is a rendered concept cut on demo data, not a screen recording.",
+      how: "Python and FastAPI sit behind a React 19 and TypeScript interface, with SQLite for memory. The model runs on Ollama — Spark-X2.6 4B by default, with Gemma 4 E4B also supported and the model swappable — and MLX handles voice only, Parakeet in and Libra-TTS out. Every change to the agent loop went through a replay eval harness with deterministic graders and confidence intervals before it was kept. Median first response on warm turns fell from 5.0 s to 0.8 s (11.2 s to 1.9 s at p90); turns that needed a tool but didn't follow through fell from 17.0% to 0.6%; correct look-up answers rose from 74.6% to 87.3% (p = 0.001); and 40-turn conversations recalled 16 of 16 early facts without dropping a turn. Red-team prompt injection landed 0 of 27, instructions planted in email hijacked 0 of 30, and about 2,000 tests run in CI.",
+      decisions: [
+        {
+          title: "Keep the model small, and on the Mac",
+          detail:
+            "The 4B on-device model matched a 9B on agent tasks at half the memory — 3.5 GB against 6.6 GB — so nothing has to leave the machine for the assistant to be capable.",
+        },
+        {
+          title: "Ask first, and take the receipt from the change",
+          detail:
+            "Every action waits on an approval card. The receipt afterwards is read from the change itself, never from the model's claim that it made one.",
+        },
+        {
+          title: "Treat other people's text as data",
+          detail:
+            "Mail and web pages are fenced before the model reads them, and a run that has read them cannot contact strangers — so an instruction planted in an email has nothing to steer.",
+        },
+      ],
+      highlights: [
+        {
+          label: "Approval",
+          src: "/projects_assets/Splash/shot-approval-card.png",
+          alt: "Splash holding an action behind an approval card until it is confirmed.",
+        },
+        {
+          label: "Mail",
+          src: "/projects_assets/Splash/shot-island-mail.png",
+          alt: "Mail open inside Splash's island view.",
+        },
+        {
+          label: "Phone",
+          src: "/projects_assets/Splash/shot-dark-and-phone.png",
+          alt: "Splash in its dark theme, beside the same app at phone width.",
+        },
+      ],
+    },
+    cover: "/projects_assets/Splash/cover-brand.png",
+    coverAlt: "The Splash logo on its brand cover.",
+    stack: [
+      "Python",
+      "FastAPI",
+      "React",
+      "TypeScript",
+      "Ollama",
+      "MLX",
+      "SQLite",
+      "MCP",
+    ],
+    media: {
+      kind: "video",
+      src: "/projects_assets/Splash/demo.mp4",
+      aspectRatio: "1920 / 1080",
+    },
+    links: [
+      {
+        label: "Browse the code",
+        href: "https://github.com/pratiush776/local-ai-assistant",
+      },
+    ],
+  },
+  {
     title: "NILINK",
     slug: "nilink",
     tier: "primary",
@@ -267,61 +341,14 @@ export const works: FeaturedWork[] = [
     ],
   },
   {
-    title: "Private Law",
-    slug: "private-law",
-    tier: "secondary",
-    year: "2024",
-    role: "Hackathon · Backend & LLM integration",
-    tagline:
-      "A research assistant that is completely local and keeps confidential files off the cloud.",
-    gist: "Local RAG agent for legal records",
-    archiveNote: "Completely local RAG agent for confidential legal records.",
-    description:
-      "A research assistant for law firms that can't ship documents to the cloud. Ingestion, embeddings, retrieval, and generation all run on local infrastructure, so decades of confidential records become searchable without a byte leaving the building.",
-    caseStudy: {
-      why: "Law firms have years of useful case files they cannot send to a cloud model. Privacy was not a setting; it decided the architecture.",
-      what: "I handled backend logic and integration as part of a team. The prototype ingests a firm’s files, finds the relevant passages, and grounds a local model’s answer in them.",
-      how: "Python chunks the documents, ChromaDB stores embeddings, and Ollama runs LLaMA locally. Streamlit shows the answer and its source context; Docker packages the private deployment.",
-      decisions: [
-        {
-          title: "Move the whole pipeline inside",
-          detail:
-            "Ingestion, embeddings, retrieval, and generation all stay inside the same controlled boundary.",
-        },
-        {
-          title: "Separate ingestion from answering",
-          detail:
-            "New files can enter the knowledge base without retraining the model.",
-        },
-        {
-          title: "Show what the model used",
-          detail:
-            "Retrieved context stays visible, and RAG can be switched off to check what the model actually knows.",
-        },
-      ],
-    },
-    stack: ["Python", "Streamlit", "ChromaDB", "Ollama", "Docker"],
-    media: {
-      kind: "image",
-      src: "/projects_assets/RAG/homescreen.png",
-      aspectRatio: "770 / 488",
-      alt: "The private legal assistant running locally: the model and ChromaDB collection it is connected to, the retrieval controls, and the question field.",
-    },
-    links: [
-      {
-        label: "Browse the code",
-        href: "https://github.com/pratiush776/Private-Law-RAG-Agent",
-      },
-    ],
-  },
-  {
     title: "Whisk It All",
     slug: "whisk-it-all",
-    tier: "primary",
+    tier: "secondary",
     year: "2025",
     role: "Full-stack Engineer",
     tagline: "A local café & bakery website optimized for homely experience.",
     gist: "Website for a local café & bakery",
+    archiveNote: "Website for a local café & bakery, built around a homely feel.",
     description:
       "A real website for a real bakery. I led design and development for a local business owner: story, services, testimonials, and a CMS they update without calling me. Small project, real stakes, actual customers.",
     caseStudy: {
@@ -367,6 +394,54 @@ export const works: FeaturedWork[] = [
       {
         label: "Visit Whisk It All",
         href: "https://whisk-it-all-official.onrender.com/",
+      },
+    ],
+  },
+  {
+    title: "Private Law",
+    slug: "private-law",
+    tier: "secondary",
+    year: "2024",
+    role: "Hackathon · Backend & LLM integration",
+    tagline:
+      "A research assistant that is completely local and keeps confidential files off the cloud.",
+    gist: "Local RAG agent for legal records",
+    archiveNote: "Completely local RAG agent for confidential legal records.",
+    description:
+      "A research assistant for law firms that can't ship documents to the cloud. Ingestion, embeddings, retrieval, and generation all run on local infrastructure, so decades of confidential records become searchable without a byte leaving the building.",
+    caseStudy: {
+      why: "Law firms have years of useful case files they cannot send to a cloud model. Privacy was not a setting; it decided the architecture.",
+      what: "I handled backend logic and integration as part of a team. The prototype ingests a firm’s files, finds the relevant passages, and grounds a local model’s answer in them.",
+      how: "Python chunks the documents, ChromaDB stores embeddings, and Ollama runs LLaMA locally. Streamlit shows the answer and its source context; Docker packages the private deployment.",
+      decisions: [
+        {
+          title: "Move the whole pipeline inside",
+          detail:
+            "Ingestion, embeddings, retrieval, and generation all stay inside the same controlled boundary.",
+        },
+        {
+          title: "Separate ingestion from answering",
+          detail:
+            "New files can enter the knowledge base without retraining the model.",
+        },
+        {
+          title: "Show what the model used",
+          detail:
+            "Retrieved context stays visible, and RAG can be switched off to check what the model actually knows.",
+        },
+      ],
+    },
+    stack: ["Python", "Streamlit", "ChromaDB", "Ollama", "Docker"],
+    media: {
+      kind: "image",
+      src: "/projects_assets/RAG/homescreen.png",
+      aspectRatio: "770 / 488",
+      alt: "The private legal assistant running locally: the model and ChromaDB collection it is connected to, the retrieval controls, and the question field.",
+    },
+    links: [
+      {
+        label: "Browse the code",
+        href: "https://github.com/pratiush776/Private-Law-RAG-Agent",
       },
     ],
   },
@@ -500,42 +575,12 @@ export function getWork(slug: string): FeaturedWork | undefined {
 /** The archive list: every secondary-tier case work, each row linking in to its own case page.
     Newest-first falls out of the `works` order — MicroJournal (2026) → RAG (2024) → HomeDoc (2023)
     → RoomMates (2022). */
-/**
- * Work that is real and on the résumé but has no case page yet. It appears in the archive and the
- * projects grid marked "Coming soon", and links nowhere — a row that went to an empty page would
- * be worse than a row that honestly does not go anywhere yet. When its case page lands, it moves
- * into `works` and out of here.
- */
-export type UpcomingWork = {
-  title: string;
-  /** The grid tile's one line, as `gist` is for a work (see FeaturedWork). */
-  gist: string;
-  /** The archive row's one-liner, as `archiveNote` is for a work. */
-  note: string;
-};
-
-export const upcoming: UpcomingWork[] = [
-  {
-    title: "Splash",
-    gist: "Private AI assistant, on-device",
-    note: "Local-first private AI assistant for mail, calendar and files, on a 4B on-device model.",
-  },
-];
-
-export const archive: ArchiveWork[] = [
-  // Newest first, as the rest of the list runs.
-  ...upcoming.map((work) => ({
+export const archive: ArchiveWork[] = works
+  .filter((work) => work.tier === "secondary")
+  .map((work) => ({
     title: work.title,
-    year: "Coming soon",
-    note: work.note,
-  })),
-  ...works
-    .filter((work) => work.tier === "secondary")
-    .map((work) => ({
-      title: work.title,
-      year: work.year,
-      note: work.archiveNote ?? work.description,
-      href: `/works/${work.slug}`,
-      internal: true,
-    })),
-];
+    year: work.year,
+    note: work.archiveNote ?? work.description,
+    href: `/works/${work.slug}`,
+    internal: true,
+  }));

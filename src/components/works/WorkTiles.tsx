@@ -9,7 +9,7 @@ import {
   type Variants,
 } from "motion/react";
 
-import { featured, upcoming, works, type FeaturedWork } from "@/data/works";
+import { featured, works, type FeaturedWork } from "@/data/works";
 import { Cover } from "@/components/works/WorkCard";
 import { WORD_IN } from "@/components/works/FeaturedStack";
 import { kerned } from "@/lib/kerning";
@@ -20,11 +20,9 @@ import { CASCADE, ENTER } from "@/lib/motion";
  * ViewSwitch). The deck shows three works one at a time; this is for a visitor who would rather
  * survey the lot.
  *
- * Every work: upcoming work first (see `upcoming` in data/works) — the newest thing, and the one
- * place it is introduced up front — then the featured three, then the rest in the archive's order.
- * So the grid is the whole index and "Also built" has nothing left to add (WorkIndex drops it in
- * this view). Each tile is one link to its case page: the cover, then one small line — the name,
- * and what it is. An upcoming tile takes an ink plate saying "Coming soon" and links nowhere.
+ * Every work: the featured three first, then the rest in the archive's order — so the grid is the
+ * whole index and "Also built" has nothing left to add (WorkIndex drops it in this view). Each tile
+ * is one link to its case page: the cover, then one small line — the name, and what it is.
  */
 const SECONDARY = works.filter((work) => work.tier === "secondary");
 
@@ -96,24 +94,6 @@ export function WorkTiles({
         whileInView={reduce ? undefined : "visible"}
         viewport={{ once: true, margin: TILES_AT }}
       >
-        {upcoming.map((work) => (
-          <motion.li key={work.title} variants={reduce ? undefined : TILE}>
-            <div className="work-tile">
-              <div className="frame frame--wide">
-                <div className="plate">
-                  <span className="plate__word" aria-hidden>
-                    {work.title}
-                  </span>
-                  <span className="plate__caption">Coming soon</span>
-                </div>
-              </div>
-              <p className="work-tile__line">
-                <span className="work-tile__name">{work.title}</span>
-                {work.gist}
-              </p>
-            </div>
-          </motion.li>
-        ))}
         {featured.map((work) => (
           <motion.li key={work.slug} variants={reduce ? undefined : TILE}>
             <WorkTile work={work} />
